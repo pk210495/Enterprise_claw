@@ -19,7 +19,7 @@ def _is_protected(path: Path) -> bool:
     resolved = path.resolve()
     for p in _PROTECTED:
         rp = p.resolve()
-        if resolved == rp or str(resolved).startswith(str(rp)):
+        if resolved == rp or resolved.is_relative_to(rp):
             return True
     return False
 
@@ -36,7 +36,9 @@ def _safe_path(relative: str) -> tuple[Path, str | None]:
     except Exception as e:
         return workspace, f"Invalid path: {e}"
 
-    if not str(target).startswith(str(workspace)):
+    # Path.is_relative_to, not a string prefix check: "workspace_evil/x" starts with
+    # the string "workspace" but is outside it.
+    if not target.is_relative_to(workspace):
         return workspace, f"Path traversal blocked: '{relative}' is outside workspace."
 
     ext = target.suffix.lower()

@@ -1,0 +1,14 @@
+name: ci
+on:
+  push: { branches: [add-readme, main] }
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install fastapi uvicorn pydantic pydantic-settings python-multipart sse-starlette httpx tiktoken jsonlines python-dotenv aiofiles openai pytest pytest-asyncio
+      - run: python -m pytest -q

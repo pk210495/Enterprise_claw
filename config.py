@@ -1,16 +1,20 @@
 import json
+import os
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Optional
 
 BASE_DIR = Path(__file__).parent
-CONFIG_PATH = BASE_DIR / "config.json"
+CONFIG_PATH = Path(os.environ.get("AGENT_SERVER_CONFIG", BASE_DIR / "config.json"))
+EXAMPLE_CONFIG_PATH = BASE_DIR / "config.example.json"
 
 
 def _load() -> dict:
-    if not CONFIG_PATH.exists():
-        raise FileNotFoundError(f"config.json not found at {CONFIG_PATH}")
-    with open(CONFIG_PATH) as f:
+    """config.json (git-ignored, holds keys) or, if absent, the committed example."""
+    path = CONFIG_PATH if CONFIG_PATH.exists() else EXAMPLE_CONFIG_PATH
+    if not path.exists():
+        raise FileNotFoundError(f"No config found at {CONFIG_PATH} or {EXAMPLE_CONFIG_PATH}")
+    with open(path) as f:
         return json.load(f)
 
 

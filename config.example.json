@@ -1,0 +1,25 @@
+{
+  "providers": {
+    "priority": ["ollama", "azure_openai", "aws_bedrock", "google", "openai", "local"],
+    "ollama": { "enabled": true, "host": "http://localhost:11434", "model": "llama3.1" },
+    "azure_openai": {
+      "enabled": false,
+      "endpoint": "https://<your-resource>.openai.azure.com/",
+      "api_key": "<set in config.json, never commit>",
+      "api_version": "2024-12-01-preview",
+      "model": "gpt-4o",
+      "auth_header": false
+    },
+    "aws_bedrock": { "enabled": false, "region": "us-east-1", "model": "anthropic.claude-sonnet" },
+    "google": { "enabled": false, "api_key": "<set in config.json>", "model": "gemini-2.0-flash" },
+    "openai": { "enabled": false, "api_key": "<set in config.json>", "model": "gpt-4o" },
+    "local": { "enabled": false, "model_path": "models/model.gguf" }
+  },
+  "agents": {
+    "orchestrator": { "provider": "auto", "model": "auto" },
+    "subagents": { "provider": "auto", "model": "auto", "max_concurrent": 4 }
+  },
+  "context": { "max_tokens": 180000, "recent_messages_always_include": 20, "compact_threshold": 0.85 },
+  "workspace": { "path": "storage/workspace", "allowed_extensions": [".md", ".txt", ".json", ".csv"] },
+  "server": { "host": "127.0.0.1", "port": 8000, "reload": false }
+}

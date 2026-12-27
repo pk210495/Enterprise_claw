@@ -1,4 +1,6 @@
-# Python Agent Server
+# Enterprise Claw: a provider-agnostic agent server
+
+[![ci](https://github.com/pk210495/Enterprise_claw/actions/workflows/ci.yml/badge.svg)](https://github.com/pk210495/Enterprise_claw/actions/workflows/ci.yml)
 
 A FastAPI-based agentic orchestration server with provider-agnostic LLM support, parallel subagents, enterprise security, skills, memory, and soul systems.
 
@@ -23,8 +25,8 @@ A FastAPI-based agentic orchestration server with provider-agnostic LLM support,
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/yourusername/agent_server.git
-   cd agent_server
+   git clone https://github.com/pk210495/Enterprise_claw.git
+   cd Enterprise_claw
    ```
 
 2. Create a virtual environment:
@@ -38,7 +40,7 @@ A FastAPI-based agentic orchestration server with provider-agnostic LLM support,
    pip install -r requirements.txt
    ```
 
-4. Configure providers in `config.json` (see Configuration section)
+4. Copy `config.example.json` to `config.json` and set your providers (see Configuration). `config.json` is git-ignored; without it the server starts from the example, which points at a local Ollama.
 
 5. Start the server:
    ```bash
@@ -49,7 +51,7 @@ The server will be available at `http://localhost:8000`
 
 ## Configuration
 
-Edit `config.json` to configure LLM providers and server settings:
+Edit `config.json` (copied from `config.example.json`) to configure LLM providers and server settings:
 
 ```json
 {
@@ -200,3 +202,21 @@ python main.py --reload
 ## Support
 
 For issues and questions, please open a GitHub issue or contact the maintainers.
+
+## Tests
+
+```bash
+pip install fastapi uvicorn pydantic pydantic-settings python-multipart sse-starlette httpx tiktoken jsonlines python-dotenv aiofiles openai pytest pytest-asyncio
+python -m pytest -q
+```
+
+13 tests, no model or API key needed. They cover the guarantees the design depends on:
+
+- **Workspace sandbox:** file tools cannot leave the workspace, including the sibling-directory case (`../workspace_evil/`) that a string prefix check let through until December 2026.
+- **Protected files:** the constitution, its hash and the core skills cannot be written by the agent.
+- **Constitution integrity:** the server signs `Security.md` on first start and refuses to start if it changes or is missing.
+- **Subagent pool:** one failing subagent does not cancel the others, and concurrency stays at the configured limit.
+
+## Licence
+
+MIT.
